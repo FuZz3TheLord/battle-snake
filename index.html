@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battle Snakes - Torneio Multiplayer</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090d16'/%3E%3Crect x='4' y='8' width='6' height='6' rx='1' fill='%2300ff88'/%3E%3Crect x='10' y='8' width='6' height='6' rx='1' fill='%2300ff88'/%3E%3Crect x='16' y='8' width='6' height='6' rx='1' fill='%2300ff88'/%3E%3Crect x='16' y='14' width='6' height='6' rx='1' fill='%2300ff88'/%3E%3Crect x='16' y='20' width='6' height='6' rx='1' fill='%2300ff88'/%3E%3Ccircle cx='7' cy='10' r='1.2' fill='%23090d16'/%3E%3Ccircle cx='13' cy='10' r='1.2' fill='%23090d16'/%3E%3Crect x='24' y='4' width='5' height='5' rx='1' fill='%23ff6b6b' opacity='0.8'/%3E%3C/svg%3E">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #090d16;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            animation: fadeIn 0.8s ease-in;
+        }
+        #app { width: 100%; max-width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3C!-- Snake 1 --%3E%3Crect x='20' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='28' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='36' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='44' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='52' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='60' y='20' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='68' y='28' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='68' y='36' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='68' y='44' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3Crect x='68' y='52' width='8' height='8' fill='none' stroke='%2300ff88' stroke-width='1.5' opacity='0.4'/%3E%3C!-- Snake 2 --%3E%3Crect x='180' y='40' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='180' y='48' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='180' y='56' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='180' y='64' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='180' y='72' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='180' y='80' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='172' y='80' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='164' y='80' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='156' y='80' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='148' y='80' width='8' height='8' fill='none' stroke='%23ff6b6b' stroke-width='1.5' opacity='0.35'/%3E%3C!-- Snake 3 --%3E%3Crect x='120' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='128' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='136' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='144' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='152' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='160' y='180' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='160' y='172' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='160' y='164' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='160' y='156' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3Crect x='160' y='148' width='8' height='8' fill='none' stroke='%23ffd93d' stroke-width='1.5' opacity='0.3'/%3E%3C!-- Snake 4 --%3E%3Crect x='40' y='120' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='40' y='128' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='40' y='136' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='40' y='144' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='40' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='48' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='56' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='64' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='72' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3Crect x='80' y='152' width='8' height='8' fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='0.35'/%3E%3C/svg%3E");
+            background-size: 240px 240px;
+            background-repeat: repeat;
+            filter: blur(4px);
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h1 { font-size: 2.6em; margin: 30px 0 5px; color: #f1f5f9; font-weight: 800; letter-spacing: 1px; text-align: center; }
+        .subtitle { color: #64748b; margin-bottom: 25px; font-size: 1em; font-weight: 400; font-style: italic; letter-spacing: 0.5px; text-align: center; }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 15px;
+        }
+
+        #lobby { padding: 25px; text-align: center; margin: 0 auto 20px; max-width: 600px; width: 100%; }
+        #lobby h2 { margin-bottom: 15px; color: #cbd5e1; font-weight: 700; }
+
+        /* Lobby wrapper — flex row com histórico à esquerda */
+        #lobbyWrapper { display: flex; flex-direction: row; align-items: flex-start; justify-content: center; gap: 12px; margin: 0 auto 20px; }
+        #lobbyWrapper[style*="display:none"] { display: none !important; }
+
+        /* Histórico no lobby — colado à esquerda */
+        #historyPanelLobby { display: none; flex: 0 0 180px; max-height: 500px; padding: 12px; align-self: flex-start; }
+        #historyPanelLobby.visible { display: flex; flex-direction: column; }
+        #historyPanelLobby h3 { color: #94a3b8; margin-bottom: 8px; font-size: 0.95em; text-align: center; letter-spacing: 1px; }
+        #historyListLobby { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        #historyListLobby::-webkit-scrollbar { width: 3px; }
+        #historyListLobby::-webkit-scrollbar-track { background: transparent; }
+        #historyListLobby::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+        .player-select { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; justify-content: center; margin-bottom: 15px; }
+        @media (max-width: 768px) { .player-select { grid-template-columns: repeat(2, 1fr); } }
+
+        .player-option {
+            padding: 10px 8px; border-radius: 8px; cursor: pointer;
+            border: 2px solid transparent;
+            background: color-mix(in srgb, var(--color) 65%, #0f172a);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            font-size: 0.85em;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .player-option:hover:not(.taken):not(.bot-taken) { transform: translateY(-2px) scale(1.03); border-color: var(--color); box-shadow: 0 4px 15px rgba(0,0,0,0.4), 0 0 20px var(--color); z-index: 2; }
+        .player-option.selected { border-color: var(--color);             background: color-mix(in srgb, var(--color) 78%, #0f172a); box-shadow: 0 0 25px var(--color), inset 0 0 30px rgba(255,255,255,0.1); transform: scale(1.05); z-index: 3; }
+        .player-option.taken { opacity: 0.2; cursor: not-allowed; border-color: transparent; filter: grayscale(0.8); background: color-mix(in srgb, var(--color) 20%, #0f172a); }
+        .player-option.bot-taken { opacity: 0.35; cursor: not-allowed; border-color: rgba(255,255,255,0.1); filter: grayscale(0.5); background: color-mix(in srgb, var(--color) 35%, #0f172a); }
+
+        .lobby-selector { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+        .lobby-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(31,41,55,0.4); color: #64748b; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.2s; position: relative; overflow: hidden; }
+        .lobby-btn::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; border-radius: 5px; }
+        .lobby-btn:hover { color: #cbd5e1; border-color: rgba(255,255,255,0.15); }
+        .lobby-btn.selected { color: #fff; border-width: 2px; box-shadow: 0 0 12px var(--lobby-glow); }
+        .lobby-btn[data-lobby="1"] { --lobby-color: #60a5fa; --lobby-glow: rgba(96,165,250,0.3); }
+        .lobby-btn[data-lobby="1"].selected { background: rgba(96,165,250,0.15); border-color: rgba(96,165,250,0.5); color: #93c5fd; }
+        .lobby-btn[data-lobby="2"] { --lobby-color: #fb923c; --lobby-glow: rgba(251,146,60,0.3); }
+        .lobby-btn[data-lobby="2"].selected { background: rgba(251,146,60,0.15); border-color: rgba(251,146,60,0.5); color: #fdba74; }
+        .lobby-btn[data-lobby="3"] { --lobby-color: #a78bfa; --lobby-glow: rgba(167,139,250,0.3); }
+        .lobby-btn[data-lobby="3"].selected { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.5); color: #c4b5fd; }
+        .lobby-btn[data-lobby="4"] { --lobby-color: #2dd4bf; --lobby-glow: rgba(45,212,191,0.3); }
+        .lobby-btn[data-lobby="4"].selected { background: rgba(45,212,191,0.15); border-color: rgba(45,212,191,0.5); color: #5eead4; }
+        .lobby-btn .lobby-count { display: block; font-size: 0.7em; color: #475569; margin-top: 1px; }
+        .lobby-btn.selected .lobby-count { color: var(--lobby-color); }
+
+        .lobby-controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 15px; flex-wrap: wrap; }
+
+        #connectBtn, #readyBtn {
+            color: #f8fafc; border: none; padding: 8px 18px; font-size: 0.88em; font-weight: bold;
+            border-radius: 6px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+        #connectBtn { background: #2563eb; display: none; }
+        #connectBtn:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-1px); }
+        #readyBtn { background: #d97706; color: #111827; display: none; }
+        #readyBtn:hover:not(:disabled) { background: #b45309; }
+        #readyBtn.is-ready { background: #059669; color: #f8fafc; }
+
+        .bot-btns { display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+        .bot-btn { padding: 5px 10px; font-size: 0.78em; background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 8px; color: #a78bfa; cursor: pointer; font-weight: 600; transition: all 0.2s; white-space: nowrap; }
+        .bot-btn:hover { background: rgba(124, 58, 237, 0.3); border-color: rgba(124, 58, 237, 0.6); }
+        .bot-btn.remove { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.1); color: #f87171; }
+        .bot-btn.remove:hover { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.5); }
+        .bot-btn.remove-all { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .bot-btn.remove-all:hover { background: rgba(239, 68, 68, 0.35); border-color: rgba(239, 68, 68, 0.7); }
+
+        .server-info { margin-top: 15px; color: #64748b; font-size: 0.9em; }
+        .server-input { display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; }
+        .server-input input { padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.6); color: #fff; font-size: 1em; width: 100%; max-width: 350px; text-align: center; }
+        .server-input input:focus { outline: none; border-color: rgba(255, 255, 255, 0.25); }
+
+        #status { margin-top: 10px; padding: 6px 15px; border-radius: 20px; background: rgba(9, 13, 22, 0.6); display: inline-block; font-weight: bold; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .connected { color: #10b981; }
+        .disconnected { color: #ef4444; }
+        .waiting { color: #f59e0b; }
+
+        #connectedPlayersList { margin-top: 20px; text-align: left; background: rgba(9, 13, 22, 0.6); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.05); display: none; }
+        #connectedPlayersList h4 { color: #94a3b8; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 5px; }
+        .player-status-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.03); }
+        .player-status-row:last-child { border-bottom: none; }
+
+        /* Wrapper do jogo — centra o gameArea */
+        #ingameWrapper { display: none; width: 100%; }
+        #ingameWrapper.active { display: block; }
+
+        #gameArea { display: none; width: 100%; }
+        #gameArea.active { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: flex-start; }
+
+        /* Wrapper do centro: histórico + canvas + painel direito */
+        .game-center-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        #gameContainer { position: relative; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.9); display: none; flex-shrink: 0; }
+        #gameContainer.active { display: block; }
+        canvas { display: block; }
+
+        /* Touch zones laterais (◀ ▶) — ver .touch-zone mais abaixo */
+
+        /* Flash de toque nas laterais */
+        .touch-flash {
+            position: absolute;
+            top: 0;
+            width: 40%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.1s;
+            border-radius: 12px;
+        }
+        .touch-flash.left { left: 0; background: linear-gradient(90deg, rgba(148,163,184,0.15), transparent); }
+        .touch-flash.right { right: 0; background: linear-gradient(270deg, rgba(148,163,184,0.15), transparent); }
+        .touch-flash.active { opacity: 1; }
+
+        /* Botão X sair fullscreen (mobile, canto superior direito do jogo) */
+        .fs-exit-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 50;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(17,24,39,0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #94a3b8;
+            font-size: 1em;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.15s;
+            padding: 0;
+            line-height: 1;
+        }
+        .fs-exit-btn:active { background: rgba(239,68,68,0.4); color: #fca5a5; }
+
+        /* Touch zones laterais — boxes clicáveis ◀ ▶ */
+        .touch-zone {
+            display: none;
+            flex-shrink: 0;
+            width: 56px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6em;
+            color: #475569;
+            background: rgba(17, 24, 39, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            transition: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .touch-zone:active, .touch-zone.active {
+            background: rgba(59, 130, 246, 0.25) !important;
+            color: #60a5fa !important;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        /* game-row: wrapper neutro (desktop). Flex só em mobile (ver media query) */
+        .game-row { flex: 0 0 auto; display: flex; align-items: center; }
+
+        #ui { display: none; flex-direction: column; gap: 4px; flex: 0 0 220px; align-self: flex-start; }
+        #ui.active { display: flex; }
+        .round-map-panel { background: rgba(9, 13, 22, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 10px; margin-bottom: 8px; text-align: center; }
+        .rmp-round { font-size: 1.1em; font-weight: 800; color: #f8fafc; text-shadow: 0 0 15px rgba(99, 102, 241, 0.3); margin-bottom: 6px; }
+        .rmp-map { font-size: 0.85em; font-weight: 600; color: #818cf8; padding: 3px 10px; border: 1px solid rgba(129, 140, 248, 0.25); border-radius: 20px; display: inline-block; }
+        .player-card { background: rgba(17, 24, 39, 0.65); padding: 6px 10px; border-radius: 8px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s; display: flex; align-items: center; gap: 6px; }
+        .player-card.active { border-color: var(--player-color); box-shadow: 0 0 15px var(--player-color); }
+        .player-card.dead { opacity: 0.25; border-color: transparent; }
+        .player-card .pc-info { flex: 1; min-width: 0; }
+        .player-card .pc-color { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--player-color); box-shadow: 0 0 6px var(--player-color); }
+        .player-name { font-size: 0.85em; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+        .player-score-block { display: flex; align-items: baseline; gap: 4px; flex-shrink: 0; }
+        .player-score { font-size: 1.4em; font-weight: 800; color: #f8fafc; line-height: 1; }
+        .player-total { font-size: 0.95em; font-weight: 600; color: #64748b; line-height: 1; }
+        .player-kills { font-size: 0.65em; color: #f59e0b; }
+
+        #controls { margin-top: 20px; display: none; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+        button.game-btn { background: rgba(51, 65, 85, 0.6); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 25px; font-size: 1em; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        button.game-btn:hover { background: rgba(71, 85, 105, 0.8); transform: scale(1.02); }
+        button.secondary { background: rgba(120, 53, 15, 0.6); color: #fef3c7; border-color: rgba(251, 191, 36, 0.2); }
+        button.secondary:hover { background: rgba(146, 64, 14, 0.8); }
+
+        #overlayScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(9, 13, 22, 0.95); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 20; }
+        .overlay-title { font-size: 1.8em; font-weight: bold; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 255, 255, 0.2); text-align: center; }
+        .stats-table { width: 100%; max-width: 550px; border-collapse: collapse; margin-bottom: 25px; }
+        .stats-table th, .stats-table td { padding: 8px 12px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .stats-table th { color: #64748b; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; }
+        .stats-table td:first-child { text-align: left; }
+        .countdown-text { font-size: 1.2em; color: #f59e0b; font-weight: bold; text-align: center; }
+        #roundBadge { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); color: #94a3b8; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; display: inline-block; }
+        #message { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.2em; font-weight: bold; text-align: center; text-shadow: 0 0 25px #000, 0 0 10px #000; pointer-events: none; z-index: 10; }
+
+        .controls-info { margin-top: 20px; background: rgba(17, 24, 39, 0.6); padding: 15px; border-radius: 10px; max-width: 600px; width: 100%; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .controls-info h3 { margin-bottom: 10px; color: #94a3b8; }
+
+        #mobileControls { display: none; margin-top: 15px; gap: 10px; }
+        .mobile-btn { width: 60px; height: 60px; font-size: 1.5em; background: rgba(17, 24, 39, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; cursor: pointer; }
+        .mobile-btn:active { background: rgba(51, 65, 85, 0.6); color: #fff; }
+
+        #nicknameModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .modal-content { background: #111827; border: 1px solid rgba(255, 255, 255, 0.1); padding: 25px; border-radius: 12px; text-align: center; max-width: 340px; width: 90%; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        .modal-content h3 { color: #cbd5e1; margin-bottom: 15px; font-weight: 700; }
+        #nicknameInput { padding: 12px 15px; width: 100%; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: #0f172a; color: #fff; text-align: center; font-size: 1.1em; margin-bottom: 18px; }
+        #nicknameInput:focus { outline: none; border-color: #3b82f6; }
+        #saveNicknameBtn { background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1em; width: 100%; cursor: pointer; transition: background 0.2s; }
+        #saveNicknameBtn:hover { background: #1d4ed8; }
+
+        /* Histórico — dentro do gameArea, colado à esquerda do canvas */
+        #historyPanel { flex: 0 0 180px; max-height: 500px; z-index: 30; display: none; flex-direction: column; padding: 12px; align-self: flex-start; }
+        #historyPanel.visible { display: flex; }
+        #historyPanel h3 { color: #94a3b8; margin-bottom: 8px; font-size: 0.95em; text-align: center; letter-spacing: 1px; }
+        #historyList { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        #historyList::-webkit-scrollbar { width: 3px; }
+        #historyList::-webkit-scrollbar-track { background: transparent; }
+        #historyList::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+        .history-entry { background: rgba(17, 24, 39, 0.5); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; padding: 6px 8px; font-size: 0.75em; cursor: default; transition: background 0.2s; }
+        .history-entry:hover { background: rgba(17, 24, 39, 0.8); }
+        .history-entry .h-date { color: #475569; font-size: 0.85em; margin-top: 2px; }
+        .history-entry .h-players { color: #64748b; font-size: 0.8em; margin-top: 1px; display: flex; flex-wrap: wrap; gap: 2px 6px; }
+        .history-empty { color: #475569; font-size: 0.8em; text-align: center; padding: 20px 0; }
+
+        .control-mode-btns { display: flex; gap: 8px; justify-content: center; }
+
+        .site-footer { margin-top: 15px; padding: 12px 0; text-align: center; color: #334155; font-size: 0.8em; border-top: 1px solid rgba(255,255,255,0.03); width: 100%; max-width: 600px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .site-footer a { color: #475569; text-decoration: none; font-weight: 600; transition: color 0.2s; }
+        .site-footer a:hover { color: #94a3b8; }
+        .footer-version { color: #1e293b; font-family: monospace; font-size: 0.85em; padding: 2px 8px; border: 1px solid rgba(255,255,255,0.04); border-radius: 4px; }
+        .mode-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(17,24,39,0.4); color: #64748b; cursor: pointer; font-size: 0.95em; font-weight: 600; transition: all 0.2s; }
+        .mode-btn .mode-icon { font-size: 1.6em; line-height: 1; }
+        .mode-btn.active { background: rgba(59,130,246,0.2); border-color: rgba(59,130,246,0.4); color: #60a5fa; border-width: 2px; }
+        .mode-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: #94a3b8; }
+
+        /* Fullscreen desktop — escalar canvas para ~70% da largura do ecrã */
+        body.fullscreen-mode #ingameWrapper { width: 75vw; max-width: none; }
+        body.fullscreen-mode #gameArea { justify-content: center; }
+        body.fullscreen-mode #gameContainer { max-width: 75vw; }
+        body.fullscreen-mode #gameContainer canvas { width: 75vw; height: auto; }
+        body.fullscreen-mode #ui { flex: 0 0 220px; }
+        body.fullscreen-mode #historyPanel { flex: 0 0 180px; }
+        /* Controlos e footer mantêm tamanho original em fullscreen */
+        body.fullscreen-mode .controls-info { max-width: 600px; margin-left: auto; margin-right: auto; }
+        body.fullscreen-mode .site-footer { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        /* ===== MOBILE — TODOS OS ECRÃS SEM SCROLL ===== */
+        @media (max-width: 900px) {
+            body { overflow: hidden; height: 100dvh; padding: 5px; }
+            #app { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+            #historyPanel { display: none !important; }
+            #historyPanelLobby { display: none !important; }
+        }
+
+        /* Botões de votação do mapa */
+        .map-vote-btn.active { background: rgba(59,130,246,0.2) !important; border-color: rgba(59,130,246,0.4) !important; color: #60a5fa !important; }
+        .map-vote-btn:hover:not(.active) { background: rgba(255,255,255,0.05) !important; color: #94a3b8 !important; }
+
+        /* ===== PORTRAIT — TUDO CABE NO ECRÃ SEM SCROLL ===== */
+        @media (max-width: 768px) and (orientation: portrait) {
+            /* Esconder título/subtítulo — não fazem falta em mobile */
+            h1, .subtitle { display: none !important; }
+
+            /* Game area: column */
+            #gameArea { flex-direction: column !important; align-items: center; gap: 4px; }
+
+            /* Canvas ocupa toda a largura */
+            .game-row { position: relative; width: 100%; }
+            #gameContainer { flex: 1; max-width: none; }
+            #ingameWrapper.active canvas { width: 100%; height: auto; }
+
+            /* Touch zones: overlays por cima do canvas — instantâneos */
+            .touch-zone {
+                position: absolute !important;
+                top: 0; width: 25%; height: 100%;
+                z-index: 5; opacity: 0.3;
+                border-radius: 0; border: none;
+                background: transparent;
+                transition: none !important;
+            }
+            .touch-zone:active { opacity: 0.6 !important; }
+            .touch-zone.left { left: 0; }
+            .touch-zone.right { right: 0; }
+
+            /* Round/map badge compacto */
+            .mobile-round-map { display: flex !important; flex-direction: row; gap: 8px; margin-bottom: 2px; }
+            .rmp-round { font-size: 0.6em; }
+            .rmp-map { font-size: 0.5em; padding: 2px 6px; }
+            #ui .round-map-panel { display: none !important; }
+
+            /* Player cards: strip horizontal compacto */
+            #ui {
+                flex-direction: row !important; flex-wrap: nowrap !important;
+                min-width: 0; max-width: 100%;
+                justify-content: center; gap: 2px !important;
+            }
+            #ui .player-card { padding: 1px 4px !important; gap: 2px !important; min-width: 30px; flex: 0 1 auto; }
+            #ui .player-name { display: none !important; }
+            #ui .player-score { display: none !important; }
+            #ui .player-kills { display: none !important; }
+            #ui .player-total { font-size: 0.55em !important; }
+            #ui .player-card .pc-color { width: 5px; height: 5px; }
+
+            /* Controlos compactos */
+            #controls { gap: 4px !important; margin-top: 4px !important; }
+            #controls .game-btn { padding: 5px 10px !important; font-size: 0.6em !important; }
+            .controls-info { margin-top: 4px !important; padding: 6px !important; }
+            .controls-info h3 { font-size: 0.7em !important; margin-bottom: 3px !important; }
+            #controlModeDesc { font-size: 0.55em !important; }
+            .mode-btn { padding: 4px 8px !important; font-size: 0.6em !important; }
+
+            /* Lobby compacto */
+            #lobby { padding: 8px !important; }
+            #lobby h2 { font-size: 0.85em !important; margin-bottom: 6px !important; }
+            .lobby-selector { gap: 3px !important; }
+            .lobby-btn { padding: 5px 8px !important; font-size: 0.65em !important; }
+            .player-select { gap: 3px !important; max-width: 70% !important; }
+            .player-option { padding: 3px 2px !important; font-size: 0.55em !important; }
+            #connectBtn, #readyBtn { padding: 6px 12px !important; font-size: 0.7em !important; }
+            .bot-btn { padding: 3px 6px !important; font-size: 0.5em !important; }
+            .bot-btns { gap: 3px !important; }
+
+            /* Overlay do jogo */
+            .overlay-title { font-size: 0.9em !important; }
+            .stats-table th, .stats-table td { padding: 2px 3px !important; font-size: 0.4em !important; }
+            .stats-table { max-width: 98%; }
+            #roundBadge { font-size: 0.6em !important; }
+            .countdown-text { font-size: 0.6em !important; }
+            #status { font-size: 0.55em !important; padding: 3px 8px; }
+            #roundMapBadge { margin-bottom: 3px; }
+            #roundBadgeTop { font-size: 0.8em !important; }
+            #mapBadgeTop { font-size: 0.55em !important; margin-left: 6px; padding: 2px 6px !important; }
+
+            /* Ingame controls escondidos em portrait — só touch zones */
+            #ingame-controls { display: none !important; }
+
+            /* Footer sempre visível */
+            .site-footer { margin-top: 4px !important; padding: 6px 0 !important; font-size: 0.7em !important; }
+        }
+
+        /* ===== LANDSCAPE — ESTILO DESKTOP SEM SCROLL ===== */
+        @media (max-width: 900px) and (orientation: landscape) {
+            /* Esconder título/subtítulo */
+            h1, .subtitle { display: none !important; }
+
+            /* Layout flex-row como desktop */
+            #gameArea { flex-direction: row !important; align-items: flex-start !important; gap: 8px !important; }
+
+            /* Canvas central — altura max */
+            .game-row { width: auto !important; position: relative; }
+            #gameContainer { max-width: none !important; }
+            #ingameWrapper.active canvas { width: auto; height: calc(100dvh - 100px); }
+
+            /* Touch zones: normais, ao lado do canvas */
+            .touch-zone {
+                display: flex !important;
+                position: static !important;
+                width: 50px !important; height: auto !important;
+                opacity: 1 !important;
+                background: rgba(17, 24, 39, 0.45) !important;
+                border: 1px solid rgba(255, 255, 255, 0.06) !important;
+                border-radius: 10px !important;
+                transition: none !important;
+            }
+            .touch-zone:active { opacity: 1 !important; background: rgba(59, 130, 246, 0.25) !important; }
+
+            /* Player cards: coluna à direita */
+            #ui {
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                flex: 0 0 140px !important;
+                max-height: calc(100dvh - 100px);
+            }
+            #ui .player-card { padding: 3px 6px !important; min-width: 110px; }
+            #ui .player-name { display: block !important; font-size: 0.7em !important; }
+            #ui .player-kills { display: block !important; }
+            #ui .player-score { display: block !important; }
+            #ui .player-total { font-size: 0.75em !important; }
+            #ui .player-card .pc-color { width: 8px; height: 8px; }
+
+            /* Round/map panel visível à direita */
+            #ui .round-map-panel { display: block !important; padding: 6px 8px !important; }
+            .rmp-round { font-size: 0.75em !important; }
+            .rmp-map { font-size: 0.6em !important; }
+            .mobile-round-map { display: none !important; }
+
+            /* Controlos em baixo */
+            #controls { flex-direction: row !important; gap: 6px !important; margin-top: 4px !important; }
+            .controls-info { margin-top: 4px !important; padding: 8px !important; }
+            #controlModeDesc { font-size: 0.65em !important; }
+            .mode-btn { padding: 4px 8px !important; font-size: 0.65em !important; }
+
+            /* Ingame controls visíveis */
+            #ingame-controls { display: flex !important; flex-direction: row !important; gap: 6px !important; }
+            #ingame-controls .game-btn { padding: 6px 12px !important; font-size: 0.8em !important; }
+
+            /* Lobby compacto em landscape */
+            #lobby { padding: 6px !important; }
+            #lobby h2 { font-size: 0.8em !important; }
+            .lobby-btn { padding: 4px 8px !important; font-size: 0.6em !important; }
+            .player-select { gap: 3px !important; max-width: 80% !important; }
+            .player-option { padding: 3px 2px !important; font-size: 0.5em !important; }
+            .bot-btn { padding: 3px 6px !important; font-size: 0.5em !important; }
+
+            /* Footer sempre visível */
+            .site-footer { margin-top: 4px !important; padding: 4px 0 !important; font-size: 0.65em !important; }
+
+            /* Status e overlay */
+            #status { font-size: 0.6em !important; padding: 3px 8px; }
+            .overlay-title { font-size: 1em !important; }
+            .stats-table th, .stats-table td { padding: 2px 4px !important; font-size: 0.5em !important; }
+            #roundBadge { font-size: 0.6em !important; }
+            .countdown-text { font-size: 0.7em !important; }
+        }
+
+        /* ===== LANDSCAPE ULTRA-COMPACTO (altura ≤500px) ===== */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body { padding: 2px !important; }
+            h1, .subtitle { display: none !important; }
+
+            #lobby { padding: 3px !important; }
+            #lobby h2 { font-size: 0.6em !important; margin-bottom: 2px !important; }
+            .lobby-selector { gap: 2px !important; }
+            .lobby-btn { font-size: 0.45em !important; padding: 2px 4px !important; }
+            .player-select { grid-template-columns: repeat(4, 1fr); gap: 2px !important; }
+            .player-option { padding: 1px !important; font-size: 0.35em !important; }
+            .lobby-controls { gap: 3px !important; margin-top: 2px !important; }
+            #connectBtn, #readyBtn { font-size: 0.5em !important; padding: 2px 6px !important; }
+            .bot-btn { font-size: 0.4em !important; padding: 1px 4px !important; }
+            .server-info { font-size: 0.35em !important; }
+            .player-status-row { font-size: 0.4em !important; }
+            #status { font-size: 0.4em !important; padding: 2px 6px; }
+            .site-footer { margin-top: 2px !important; padding: 2px 0 !important; font-size: 0.55em !important; }
+        }
+
+        /* ===== EXTRA SMALL (≤480px) — Só ajustes de fonte ===== */
+        @media (max-width: 480px) and (orientation: portrait) {
+            body { padding: 3px; }
+            #lobby { padding: 6px; }
+            #lobby h2 { font-size: 0.8em; }
+            .lobby-selector { gap: 3px; }
+            .lobby-btn { font-size: 0.6em; padding: 4px 6px; }
+            .player-select { gap: 2px; }
+            .player-option { padding: 2px 2px; font-size: 0.5em; }
+            .player-option div { font-size: 0.55em; }
+            #controls .game-btn { font-size: 0.5em; padding: 3px 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+    <h1>🐍 Battle Snakes</h1>
+    <p class="subtitle">A evolução de um jogo arcade 🐍</p>
+
+    <div id="roundMapBadge" style="display:none; margin-bottom:15px; text-align:center;">
+        <span id="roundBadgeTop" style="font-size:1.6em; font-weight:800; color:#f8fafc; text-shadow:0 0 20px rgba(99,102,241,0.4);">Ronda 1 / 5</span>
+        <span id="mapBadgeTop" style="font-size:1em; font-weight:600; color:#818cf8; margin-left:18px; padding:4px 14px; border:1px solid rgba(129,140,248,0.3); border-radius:20px;">📍 Arena</span>
+    </div>
+
+    <div id="nicknameModal">
+        <div class="modal-content">
+            <h3>Digita o teu Nickname</h3>
+            <p style="color: #64748b; font-size: 0.85em; margin-bottom: 15px;">É obrigatório escolher um nome (máx. 12 carateres)</p>
+            <input type="text" id="nicknameInput" maxlength="12" placeholder="Ex: Mário">
+            <button id="saveNicknameBtn">Confirmar Nickname</button>
+        </div>
+    </div>
+
+    <div id="quitConfirmModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100; justify-content:center; align-items:center; backdrop-filter:blur(8px);">
+        <div class="modal-content">
+            <h3>⚠️ Sair para o Lobby?</h3>
+            <p style="color: #64748b; font-size: 0.85em; margin-bottom: 15px;">Tens a certeza que queres sair para o Lobby e cancelar o Torneio?</p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button id="confirmQuitBtn" style="background:#ef4444; color:#fff; border:none; padding:12px 20px; border-radius:8px; font-weight:bold; cursor:pointer; flex:1;">Sim, Sair</button>
+                <button id="cancelQuitBtn" style="background:#334155; color:#f8fafc; border:1px solid rgba(255,255,255,0.1); padding:12px 20px; border-radius:8px; font-weight:bold; cursor:pointer; flex:1;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lobby com histórico à esquerda -->
+    <div id="lobbyWrapper" style="display:none; width:100%; max-width:600px; margin:0 auto;">
+        <!-- 1. Histórico — colado à esquerda do lobby -->
+        <div id="historyPanelLobby" class="glass-panel" style="display:none; flex: 0 0 180px; max-height:500px; padding:12px; align-self:flex-start;">
+            <h3>🏆 Histórico</h3>
+            <div id="historyListLobby"></div>
+        </div>
+
+        <!-- 2. Container do lobby -->
+        <div id="lobby" class="glass-panel" style="flex:1; max-width:600px;">
+            <h2>Lobby do Jogo</h2>
+            <div class="server-input" style="display: none;">
+                <input type="text" id="serverUrl" placeholder="ws://IP:3000" value="auto">
+            </div>
+
+            <div class="lobby-selector" id="lobbySelector">
+                <button class="lobby-btn" data-lobby="1" onclick="selectLobby(1)">Lobby 1<div class="lobby-count">0/8 jogadores</div></button>
+                <button class="lobby-btn" data-lobby="2" onclick="selectLobby(2)">Lobby 2<div class="lobby-count">0/8 jogadores</div></button>
+                <button class="lobby-btn" data-lobby="3" onclick="selectLobby(3)">Lobby 3<div class="lobby-count">0/8 jogadores</div></button>
+                <button class="lobby-btn" data-lobby="4" onclick="selectLobby(4)">Lobby 4<div class="lobby-count">0/8 jogadores</div></button>
+            </div>
+
+        <div id="colorPickerArea" style="display: none;">
+            <p style="margin-bottom: 12px; color: #64748b;">Escolhe a tua cor:</p>
+            <div class="player-select">
+                <div class="player-option" data-id="0" style="--color: #00ff88"><div style="font-weight: bold;">VERDE</div></div>
+                <div class="player-option" data-id="1" style="--color: #ff6b6b"><div style="font-weight: bold;">VERMELHO</div></div>
+                <div class="player-option" data-id="2" style="--color: #ffd93d"><div style="font-weight: bold;">AMARELO</div></div>
+                <div class="player-option" data-id="3" style="--color: #c084fc"><div style="font-weight: bold;">ROXO</div></div>
+                <div class="player-option" data-id="4" style="--color: #00d4ff"><div style="font-weight: bold;">CIANO</div></div>
+                <div class="player-option" data-id="5" style="--color: #ff9f43"><div style="font-weight: bold;">LARANJA</div></div>
+                <div class="player-option" data-id="6" style="--color: #ff9ff3"><div style="font-weight: bold;">ROSA</div></div>
+                <div class="player-option" data-id="7" style="--color: #54a0ff"><div style="font-weight: bold;">AZUL</div></div>
+            </div>
+        </div>
+
+        <div class="lobby-controls">
+            <button id="connectBtn">Conectar ao Lobby</button>
+        </div>
+        <div class="bot-btns" id="botBtns">
+            <button class="bot-btn" id="addBotBtn">+🤖 Bot</button>
+            <button class="bot-btn remove" id="removeBotBtn">-🤖 Bot</button>
+            <button class="bot-btn remove-all" id="removeBotsBtn">✕ Todos</button>
+        </div>
+
+        <!-- Votação do mapa — container maior com botões maiores mas menos largos -->
+        <div id="mapVoteArea" style="display:none; margin-top:12px; padding:12px 16px; background:rgba(9,13,22,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:10px;">
+            <p style="margin-bottom:8px; color:#64748b; font-size:0.75em; text-align:center; font-weight:600;">Escolhe o modo de jogo:</p>
+            <div style="display:flex; gap:10px; justify-content:center; align-items:center;">
+                <button class="map-vote-btn" data-mode="classic" style="flex:0 0 auto; padding:10px 20px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(17,24,39,0.5); color:#64748b; cursor:pointer; font-size:0.85em; font-weight:600; transition:all 0.2s;" onclick="voteMap('classic')">
+                    🏔️ Clássico
+                </button>
+                <button class="map-vote-btn" data-mode="dynamic" style="flex:0 0 auto; padding:10px 20px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(17,24,39,0.5); color:#64748b; cursor:pointer; font-size:0.85em; font-weight:600; transition:all 0.2s;" onclick="voteMap('dynamic')">
+                    🗺️ Dinâmico
+                </button>
+            </div>
+            <p id="mapVoteStatus" style="margin-top:6px; color:#475569; font-size:0.65em; text-align:center;">Vota no modo de mapas</p>
+        </div>
+
+        <div style="margin-top: 10px;">
+            <div id="status" class="disconnected">Não conectado</div>
+        </div>
+
+        <!-- Botões Pronto + Desconectar um em cima do outro, 50% width -->
+        <div style="display:flex; flex-direction:column; align-items:center; width:100%; margin-top:8px;">
+            <button id="readyBtn" style="width:50%; padding:8px 16px; font-size:0.85em;">Estou Pronto!</button>
+            <button id="disconnectBtn" style="display:none; width:50%; margin-top:6px; padding:8px 16px; font-size:0.8em; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.3); border-radius:8px; color:#f87171; cursor:pointer; font-weight:600; transition:all 0.2s;" onclick="disconnectFromLobby()">🔌 Desconectar</button>
+        </div>
+
+        <div id="connectedPlayersList">
+            <h4>Jogadores no Lobby:</h4>
+            <div id="playersRowsContainer"></div>
+        </div>
+
+        <div class="server-info">
+            <p>Os teus amigos devem aceder a: <strong>https://snake.marioroque.pt</strong></p>
+            <p style="margin-top: 5px;">Cada um deve escolher uma cor e clicar em <strong>"Estou Pronto"</strong> para iniciar!</p>
+            <p style="margin-top: 5px; color: #7c3aed;">Podes adicionar bots 🤖 para preencher lugares vazios!</p>
+        </div>
+        </div><!-- Fim #lobby -->
+    </div><!-- Fim #lobbyWrapper -->
+
+    <!-- Histórico — dentro do gameArea, colado à esquerda do canvas -->
+    <div id="ingameWrapper">
+
+        <div id="gameArea">
+            <!-- Mobile: round/map badge acima do jogo (só visível em mobile) -->
+            <div class="round-map-panel mobile-round-map" id="mobileRoundMap" style="display:none; margin-bottom:4px;">
+                <div class="rmp-round" id="mobileRmpRound">⚔️ Ronda 1 / 5</div>
+                <div class="rmp-map" id="mobileRmpMap">📍 Arena</div>
+            </div>
+
+            <!-- 1. Histórico — colado à esquerda do canvas -->
+            <div id="historyPanel" class="glass-panel">
+                <h3>🏆 Histórico</h3>
+                <div id="historyList"></div>
+            </div>
+
+            <!-- 2. Canvas do jogo -->
+            <div class="game-row">
+                <div class="touch-zone left"
+                     ontouchstart="zoneTurn('left')"
+                     onclick="zoneTurn('left')">◀</div>
+                <div id="gameContainer">
+                    <div id="overlayScreen">
+                        <div id="roundBadge">Ronda 1 de 5</div>
+                        <div class="overlay-title" id="overlayTitle">Resultado da Ronda</div>
+                        <table class="stats-table" id="statsTable">
+                            <thead><tr><th>Jogador</th><th>Ronda (+50)</th><th>💀 Kills</th><th>Total</th></tr></thead>
+                            <tbody id="statsTableBody"></tbody>
+                        </table>
+                        <div class="countdown-text" id="countdownText">A próxima ronda começa em 7s...</div>
+                    </div>
+                <canvas id="gameCanvas"></canvas>
+                <div id="message"></div>
+            <div class="touch-flash left" id="touchFlashLeft"></div>
+            <div class="touch-flash right" id="touchFlashRight"></div>
+            <!-- Botão X sair fullscreen (mobile, canto superior direito) -->
+            <button class="fs-exit-btn" id="fsExitBtn" style="display:none;" onclick="toggleFullscreen()">✕</button>
+        </div><!-- Fim gameContainer -->
+        <div class="touch-zone right"
+             ontouchstart="zoneTurn('right')"
+             onclick="zoneTurn('right')">▶</div>
+        </div><!-- Fim game-row -->
+
+        <!-- 3. Ronda + Jogadores + Botões — colados à direita do canvas -->
+        <div id="ui">
+            <div class="round-map-panel" id="roundMapPanel">
+                <div class="rmp-round" id="rmpRound">⚔️ Ronda 1 / 5</div>
+                <div class="rmp-map" id="rmpMap">📍 Arena</div>
+            </div>
+            <div class="player-card" id="p1card" style="--player-color: #00ff88; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #00ff88">Verde</div><div class="player-kills" id="p1kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p1score">0</div><div class="player-total" id="p1total">0</div></div></div>
+            <div class="player-card" id="p2card" style="--player-color: #ff6b6b; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #ff6b6b">Vermelho</div><div class="player-kills" id="p2kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p2score">0</div><div class="player-total" id="p2total">0</div></div></div>
+            <div class="player-card" id="p3card" style="--player-color: #ffd93d; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #ffd93d">Amarelo</div><div class="player-kills" id="p3kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p3score">0</div><div class="player-total" id="p3total">0</div></div></div>
+            <div class="player-card" id="p4card" style="--player-color: #c084fc; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #c084fc">Roxo</div><div class="player-kills" id="p4kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p4score">0</div><div class="player-total" id="p4total">0</div></div></div>
+            <div class="player-card" id="p5card" style="--player-color: #00d4ff; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #00d4ff">Ciano</div><div class="player-kills" id="p5kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p5score">0</div><div class="player-total" id="p5total">0</div></div></div>
+            <div class="player-card" id="p6card" style="--player-color: #ff9f43; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #ff9f43">Laranja</div><div class="player-kills" id="p6kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p6score">0</div><div class="player-total" id="p6total">0</div></div></div>
+            <div class="player-card" id="p7card" style="--player-color: #ff9ff3; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #ff9ff3">Rosa</div><div class="player-kills" id="p7kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p7score">0</div><div class="player-total" id="p7total">0</div></div></div>
+            <div class="player-card" id="p8card" style="--player-color: #54a0ff; display: none;"><div class="pc-color"></div><div class="pc-info"><div class="player-name" style="color: #54a0ff">Azul</div><div class="player-kills" id="p8kills">💀 0</div></div><div class="player-score-block"><div class="player-score" id="p8score">0</div><div class="player-total" id="p8total">0</div></div></div>
+
+            <!-- 4. Botões Sair/Fullscreen — dentro do painel direito -->
+            <div id="ingame-controls" style="display:none; margin-top: 8px; gap: 6px; flex-direction: column;">
+                <button class="game-btn secondary" onclick="forceQuitToLobby()" style="width: 100%; padding: 8px 12px; font-size: 0.85em;">↺ Sair para o Lobby</button>
+                <button class="game-btn" id="fullscreenBtnIngame" onclick="toggleFullscreen()" style="width: 100%; padding: 8px 12px; font-size: 0.85em;">⛶ Ecrã Inteiro</button>
+            </div>
+        </div>
+    </div>
+    </div><!-- Fim ingameWrapper -->
+
+    <!-- 5. Controlos — embaixo, centrado -->
+    <div id="controls">
+    </div>
+
+    
+
+    <div class="controls-info">
+        <h3>🎮 Controlos</h3>
+        <div style="text-align: center; padding: 5px 10px 12px;">
+            <div class="control-mode-btns" style="justify-content: center;">
+                <button class="mode-btn active" id="modeClassicBtn" onclick="setControlMode('classic')"><span class="mode-icon">🎮</span> Setas</button>
+                <button class="mode-btn" id="modeCassetteBtn" onclick="setControlMode('cassette')"><span class="mode-icon">📼</span> Cassete</button>
+            </div>
+            <p style="margin-top: 8px; color: #64748b; font-size:0.85em;" id="controlModeDesc">Usa as ← → para virar · Duplo clique no mesmo lado inverte a direção</p>
+        </div>
+    </div>
+
+    </div><!-- Fim de #app -->
+
+    <!-- historyPanel agora é fixed à esquerda, visível no lobby e no jogo -->
+
+    <!-- Modal de aviso de orientação (mobile portrait → landscape) — clique anywhere para fechar + fullscreen -->
+    <div id="orientModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:200; justify-content:center; align-items:center; backdrop-filter:blur(8px); flex-direction:column; text-align:center; padding:30px; cursor:pointer;" onclick="dismissOrientAndFullscreen()">
+        <div style="font-size:4em; margin-bottom:20px;">📱</div>
+        <h2 style="color:#f8fafc; margin-bottom:15px; font-size:1.4em;">Roda o telemóvel!</h2>
+        <p style="color:#94a3b8; font-size:1.1em; max-width:280px;">Para a melhor experiência, coloca o telemóvel na horizontal (paisagem)</p>
+        <p style="margin-top:25px; color:#475569; font-size:0.85em;">Toca em qualquer lado para fechar</p>
+    </div>
+
+    <footer class="site-footer">
+        <span>© 2026 <a href="https://marioroque.pt" target="_blank" rel="noopener">Mário Roque</a></span>
+            <span class="footer-version" id="versionDisplay">v1.3.4</span>
+    </footer>
+
+    <script>
+        const APP_VERSION = 'v1.4.0';
+        document.getElementById('versionDisplay').textContent = APP_VERSION;
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const messageEl = document.getElementById('message');
+        const statusEl = document.getElementById('status');
+        const lobbyEl = document.getElementById('lobby');
+        const gameContainerEl = document.getElementById('gameContainer');
+        const gameAreaEl = document.getElementById('gameArea');
+        const uiEl = document.getElementById('ui');
+        const controlsEl = document.getElementById('controls');
+        const connectBtn = document.getElementById('connectBtn');
+        const readyBtn = document.getElementById('readyBtn');
+        const botBtns = document.getElementById('botBtns');
+        const addBotBtn = document.getElementById('addBotBtn');
+        const removeBotBtn = document.getElementById('removeBotBtn');
+        const removeBotsBtn = document.getElementById('removeBotsBtn');
+        const serverUrlInput = document.getElementById('serverUrl');
+        const playersListEl = document.getElementById('connectedPlayersList');
+        const playersRowsContainer = document.getElementById('playersRowsContainer');
+        const nicknameModal = document.getElementById('nicknameModal');
+        const nicknameInput = document.getElementById('nicknameInput');
+        const saveNicknameBtn = document.getElementById('saveNicknameBtn');
+
+        const overlayScreen = document.getElementById('overlayScreen');
+        const roundBadge = document.getElementById('roundBadge');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const statsTableBody = document.getElementById('statsTableBody');
+        const countdownText = document.getElementById('countdownText');
+        const ingameWrapper = document.getElementById('ingameWrapper');
+
+        let ws = null;
+        let myPlayerId = null;
+        let myColor = null;
+        let gameRunning = false;
+        let selectedPlayer = null;
+        let isReadyState = false;
+        let selectedLobby = null;
+        let myNickname = '';
+        let myCurrentDir = { x: 1, y: 0 };
+        let controlMode = 'classic'; // 'classic' ou 'cassette'
+        let lastCassetteKey = '';
+        let lastCassetteTime = 0;
+        let gridSize = { width: 75, height: 35 };
+        const CELL_SIZE = 16;
+        const isMobile = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth < 768;
+        let orientShownOnce = false;
+
+        // ========== INPUT QUEUE + ANTI-REPEAT + CLIENT PREDICTION ==========
+        let inputQueue = [];          // Máx 3 inputs pendentes ao servidor
+        let inputSeq = 0;             // Contador sequencial para tracking
+        const MAX_INPUT_QUEUE = 3;    // Limite da fila
+        const KEY_REPEAT_MS = 80;     // Anti-repeat: ms mínimo entre teclas iguais
+        let lastKeyDownTime = {};     // Timestamp do último keydown por tecla
+        let lastStateReceived = 0;    // Timestamp do último state recebido
+        let visualOffset = { x: 0, y: 0 }; // Offset visual para prediction
+        let renderLoopRunning = false;
+
+        const COLORS = ['#00ff88','#ff6b6b','#ffd93d','#c084fc','#00d4ff','#ff9f43','#ff9ff3','#54a0ff'];
+        let customNamesMap = {};
+        let snakes = [];
+        let mapWalls = [];
+        let mapName = '';
+        let scores = Array(8).fill(0);
+        let kills = Array(8).fill(0);
+        let tournamentScores = Array(8).fill(0);
+        let tournamentKills = Array(8).fill(0);
+        let explosions = [];
+        // explosionTimer removido — explosões integradas no render loop
+
+        // ========== SOUND MANAGER (Web Audio API) ==========
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Som de entrada (pré-jogo) — curto ascendente
+        function playEntrySound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const notes = [523.25, 659.25, 783.99]; // Dó5, Mi5, Sol5
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0, now + i * 0.1);
+                    gain.gain.linearRampToValueAtTime(0.12, now + i * 0.1 + 0.05);
+                    gain.gain.linearRampToValueAtTime(0, now + i * 0.1 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.1);
+                    osc.stop(now + i * 0.1 + 0.3);
+                });
+            } catch(e) { /* silêncio se áudio falhar */ }
+        }
+
+        // Som de explosão/morte — baixo e curto
+        function playDeathSound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                // Ruído + oscilador grave para som de explosão baixo
+                const bufferSize = audioCtx.sampleRate * 0.15;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 3);
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.15, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                noise.connect(noiseGain);
+                noiseGain.connect(audioCtx.destination);
+                noise.start(now);
+                noise.stop(now + 0.15);
+
+                // Grave boom
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+                g.gain.setValueAtTime(0.12, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(g);
+                g.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } catch(e) { /* silêncio */ }
+        }
+
+        // Som de contagem (tick) — beep curto
+        function playCountdownSound(final) {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                if (final) {
+                    // Som de "GO!" — ascendente curto
+                    const notes = [440, 554.37, 659.25];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0, now + i * 0.06);
+                        gain.gain.linearRampToValueAtTime(0.15, now + i * 0.06 + 0.03);
+                        gain.gain.linearRampToValueAtTime(0, now + i * 0.06 + 0.15);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.06);
+                        osc.stop(now + i * 0.06 + 0.15);
+                    });
+                } else {
+                    // Tick curto para 3, 2, 1
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 880;
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch(e) { /* silêncio */ }
+        }
+
+        // Som de fim de jogo/torneio — melodia curta descendente
+        function playGameOverSound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const notes = [783.99, 659.25, 523.25, 392]; // Sol5, Mi5, Dó5, Sol4
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0, now + i * 0.18);
+                    gain.gain.linearRampToValueAtTime(0.15, now + i * 0.18 + 0.06);
+                    gain.gain.linearRampToValueAtTime(0, now + i * 0.18 + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.18);
+                    osc.stop(now + i * 0.18 + 0.4);
+                });
+            } catch(e) { /* silêncio */ }
+        }
+
+        // Música de fundo — ficheiro Dragon Studio (Ancient War Drums)
+        let bgmAudio = null;
+        let bgmVolume = 0.15; // volume baixo
+        const BGM_TRACKS = [
+            'music/alec_koff-cinematic-drums-war-493408.mp3',
+            'music/hitslab-war-battle-military-drums-318680.mp3',
+            'music/india_happy-war-drums-494866.mp3',
+            'music/stereo_color-war-drums-493734.mp3'
+        ];
+        let lastBgmIndex = -1; // Evitar repetir a mesma música duas vezes seguidas
+
+        function startBGM() {
+            try {
+                if (bgmAudio) { bgmAudio.currentTime = 0; return; }
+                // Escolher música aleatória (diferente da anterior)
+                let idx;
+                do { idx = Math.floor(Math.random() * BGM_TRACKS.length); } while (idx === lastBgmIndex && BGM_TRACKS.length > 1);
+                lastBgmIndex = idx;
+                bgmAudio = new Audio(BGM_TRACKS[idx]);
+                bgmAudio.loop = true;
+                bgmAudio.volume = bgmVolume;
+                bgmAudio.play().catch(() => {});
+            } catch(e) { /* silêncio */ }
+        }
+
+        function stopBGM() {
+            if (bgmAudio) {
+                bgmAudio.pause();
+                bgmAudio.currentTime = 0;
+                bgmAudio = null;
+            }
+        }
+
+        // Polling lobby counts (antes de conectar)
+        function pollLobbyCounts() {
+            fetch('/lobby-counts')
+                .then(r => r.json())
+                .then(counts => {
+                    if (counts && Array.isArray(counts)) {
+                        counts.forEach(c => {
+                            const btn = document.querySelector(`.lobby-btn[data-lobby="${c.lobby}"]`);
+                            if (btn) {
+                                const countEl = btn.querySelector('.lobby-count');
+                                if (countEl) countEl.textContent = `${c.count}/8 jogadores`;
+                            }
+                        });
+                    }
+                })
+                .catch(() => {});
+        }
+
+        window.addEventListener('load', () => {
+            const savedName = localStorage.getItem('battle_snake_nickname');
+            if (savedName) nicknameInput.value = savedName;
+            // Restaurar modo de controlo
+            const savedMode = localStorage.getItem('battle_snake_control_mode');
+            if (isMobile) {
+                // Mobile: forçar modo cassete sempre — ignorar savedMode
+                document.getElementById('modeClassicBtn').style.display = 'none';
+                setControlMode('cassette');
+                document.getElementById('controlModeDesc').textContent = '📱 Modo toque ativo · Em mobile apenas modo Cassete';
+                // Touch zones laterais (◀ ▶) já estão no HTML
+            } else if (savedMode === 'classic' || savedMode === 'cassette') {
+                setControlMode(savedMode);
+            }
+            // Mostrar lobby wrapper e histórico no lobby
+            document.getElementById('lobbyWrapper').style.display = 'flex';
+            document.getElementById('historyPanelLobby').classList.add('visible');
+            // Carregar histórico do servidor antes de conectar WebSocket
+            fetch('/history').then(r => r.json()).then(h => renderHistory(h)).catch(() => renderHistory([]));
+            // Polling lobby counts (visível antes de conectar)
+            pollLobbyCounts();
+            setInterval(pollLobbyCounts, 5000);
+        });
+
+        function selectLobby(lobby) {
+            const btn = document.querySelector(`.lobby-btn[data-lobby="${lobby}"]`);
+            const countEl = btn ? btn.querySelector('.lobby-count') : null;
+            const count = countEl ? parseInt(countEl.textContent) : 0;
+            if (count >= 8) {
+                statusEl.textContent = `⚠️ Lobby ${lobby} está cheio! Escolhe outro.`;
+                statusEl.className = 'disconnected';
+                return;
+            }
+            // Se já está conectado noutro lobby, desconectar primeiro
+            if (ws && ws.readyState === WebSocket.OPEN && selectedLobby && selectedLobby !== lobby) {
+                ws.close();
+                ws = null;
+            }
+            // Reset do estado de lobby para permitir nova escolha
+            if (myPlayerId !== null) {
+                myPlayerId = null;
+                myColor = null;
+                selectedPlayer = null;
+                myNickname = '';
+                isReadyState = false;
+                document.querySelectorAll('.player-option').forEach(o => o.classList.remove('selected', 'taken', 'bot-taken'));
+                readyBtn.style.display = 'none';
+                botBtns.style.display = 'none';
+                connectBtn.style.display = 'none';
+                playersListEl.style.display = 'none';
+                const colorArea = document.getElementById('colorPickerArea');
+                if (colorArea) colorArea.style.display = 'none';
+                gameRunning = false; snakes = []; mapWalls = []; mapName = '';
+                ingameWrapper.classList.remove('active');
+                gameContainerEl.classList.remove('active'); gameAreaEl.classList.remove('active');
+                uiEl.classList.remove('active'); controlsEl.style.display = 'none';
+                document.getElementById('roundMapBadge').style.display = 'none';
+                document.getElementById('orientModal').style.display = 'none';
+                document.getElementById('mobileRoundMap').style.display = 'none';
+            }
+            selectedLobby = lobby;
+            document.querySelectorAll('.lobby-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.lobby) === lobby));
+            connectBtn.style.display = 'inline-block';
+            connectBtn.textContent = `🔗 Conectar ao Lobby ${lobby}`;
+            statusEl.textContent = `Lobby ${lobby} selecionado — clica em Conectar`;
+            statusEl.className = 'waiting';
+        }
+
+        function resetLobbySelection() {
+            selectedLobby = null;
+            document.querySelectorAll('.lobby-btn').forEach(b => b.classList.remove('selected'));
+            connectBtn.style.display = 'none';
+        }
+
+        document.querySelectorAll('.player-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                if (opt.classList.contains('taken') || opt.classList.contains('bot-taken') || myPlayerId !== null) return;
+                document.querySelectorAll('.player-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedPlayer = parseInt(opt.dataset.id);
+                nicknameModal.style.display = 'flex';
+                nicknameInput.focus();
+            });
+        });
+
+        saveNicknameBtn.addEventListener('click', () => {
+            const val = nicknameInput.value.trim();
+            if (!val) { alert('Tens de digitar um Nickname para continuar!'); return; }
+            myNickname = val.substring(0, 12);
+            localStorage.setItem('battle_snake_nickname', myNickname);
+            nicknameModal.style.display = 'none';
+            // Se já temos WS aberto e cor escolhida, enviar join
+            if (ws && ws.readyState === WebSocket.OPEN && selectedPlayer !== null && selectedLobby) {
+                sendJoin();
+            } else if (!selectedLobby) {
+                statusEl.textContent = 'Escolhe um Lobby (1-4) para conectar';
+                statusEl.className = 'waiting';
+            } else if (!ws) {
+                statusEl.textContent = 'Clica em Conectar ao Lobby para continuares';
+                statusEl.className = 'waiting';
+            }
+        });
+
+        nicknameInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') saveNicknameBtn.click(); });
+
+        // Modal de confirmação para sair
+        const quitConfirmModal = document.getElementById('quitConfirmModal');
+        const confirmQuitBtn = document.getElementById('confirmQuitBtn');
+        const cancelQuitBtn = document.getElementById('cancelQuitBtn');
+        confirmQuitBtn.addEventListener('click', () => {
+            quitConfirmModal.style.display = 'none';
+            if (ws && ws.readyState === WebSocket.OPEN) ws.close(); else resetView();
+        });
+        cancelQuitBtn.addEventListener('click', () => {
+            quitConfirmModal.style.display = 'none';
+        });
+
+        // Botões de Bot
+        addBotBtn.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'add_bot' }));
+            }
+        });
+
+        removeBotBtn.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'remove_bot' }));
+            }
+        });
+
+        removeBotsBtn.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'remove_bots' }));
+            }
+        });
+
+        function sendJoin() {
+            if (ws && ws.readyState === WebSocket.OPEN && selectedPlayer !== null && myNickname && selectedLobby) {
+                ws.send(JSON.stringify({ type: 'join', playerId: selectedPlayer, nickname: myNickname, lobby: selectedLobby }));
+            }
+        }
+
+        connectBtn.addEventListener('click', () => {
+            if (!selectedLobby) return;
+            const url = serverUrlInput.value === 'auto' ? (location.protocol === 'https:' ? 'wss://' + location.host : 'ws://' + location.host) : serverUrlInput.value;
+            try {
+                ws = new WebSocket(url);
+                ws.onopen = () => {
+                    statusEl.textContent = `Conectado ao Lobby ${selectedLobby}! Escolhe uma cor e define o teu nickname`;
+                    statusEl.className = 'waiting';
+                    connectBtn.style.display = 'none';
+                    // Mostrar cores para escolher
+                    const colorArea = document.getElementById('colorPickerArea');
+                    if (colorArea) colorArea.style.display = 'block';
+                };
+                ws.onmessage = (event) => { handleServerMessage(JSON.parse(event.data)); };
+                ws.onclose = () => {
+                    if (!ws) return; // já foi limpo pelo selectLobby
+                    statusEl.textContent = 'Desconectado'; statusEl.className = 'disconnected';
+                    ws = null; readyBtn.style.display = 'none'; botBtns.style.display = 'none';
+                    connectBtn.style.display = 'none'; playersListEl.style.display = 'none';
+                    const colorArea = document.getElementById('colorPickerArea');
+                    if (colorArea) colorArea.style.display = 'none';
+                    resetLobbySelection(); resetLobbyOptions(); resetView();
+                };
+                ws.onerror = () => { statusEl.textContent = 'Erro de conexão'; statusEl.className = 'disconnected'; };
+            } catch(e) { statusEl.textContent = 'URL inválido'; statusEl.className = 'disconnected'; }
+        });
+
+        readyBtn.addEventListener('click', () => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            // MOBILE: Bloquear ready se em portrait → mostrar modal orientação
+            if (isMobile && window.innerHeight > window.innerWidth) {
+                document.getElementById('orientModal').style.display = 'flex';
+                return;
+            }
+            isReadyState = !isReadyState;
+            updateReadyButtonText();
+            ws.send(JSON.stringify({ type: 'ready', ready: isReadyState }));
+        });
+
+        function updateReadyButtonText() {
+            readyBtn.textContent = isReadyState ? 'Cancelar Pronto' : 'Estou Pronto!';
+            readyBtn.classList.toggle('is-ready', isReadyState);
+        }
+
+        function resetLobbyOptions() {
+            document.querySelectorAll('.player-option').forEach(opt => opt.classList.remove('taken', 'bot-taken', 'selected'));
+            selectedPlayer = null;
+            resetLobbySelection();
+        }
+
+        function handleServerMessage(data) {
+            switch (data.type) {
+                case 'joined':
+                    myPlayerId = data.playerId; myColor = data.color;
+                    if (data.lobby) selectedLobby = data.lobby;
+                    statusEl.textContent = `Conectado como ${data.name} (Lobby ${data.lobby || '?'})`; statusEl.className = 'connected';
+                    connectBtn.style.display = 'none'; readyBtn.style.display = 'inline-block';
+                    botBtns.style.display = 'flex';
+                    document.getElementById('colorPickerArea').style.display = 'none';
+                    document.getElementById('mapVoteArea').style.display = 'block';
+                    document.getElementById('disconnectBtn').style.display = 'block';
+                    break;
+
+                case 'init':
+                    gridSize.width = data.gridWidth; gridSize.height = data.gridHeight; setupCanvas();
+                    break;
+
+                case 'lobby_counts':
+                    if (data.counts) {
+                        data.counts.forEach(c => {
+                            const btn = document.querySelector(`.lobby-btn[data-lobby="${c.lobby}"]`);
+                            if (btn) {
+                                const countEl = btn.querySelector('.lobby-count');
+                                if (countEl) countEl.textContent = `${c.count}/8 jogadores`;
+                            }
+                        });
+                    }
+                    break;
+
+                case 'playersList':
+                    playersListEl.style.display = 'block';
+                    playersRowsContainer.innerHTML = '';
+                    document.querySelectorAll('.player-option').forEach(opt => opt.classList.remove('taken', 'bot-taken'));
+                    data.players.forEach(p => {
+                        const opt = document.querySelector(`.player-option[data-id="${p.id}"]`);
+                        if (opt) {
+                            if (p.isBot) {
+                                opt.classList.add('bot-taken');
+                            } else if (p.id !== myPlayerId) {
+                                opt.classList.add('taken');
+                            }
+                        }
+                        customNamesMap[p.id] = p.name;
+                        const row = document.createElement('div');
+                        row.className = 'player-status-row';
+                        const isMe = p.id === myPlayerId && !p.isBot;
+                        row.innerHTML = `
+                            <span style="color: ${p.color}; font-weight: bold;">
+                                ${p.isBot ? '🤖 ' : '🐍 '}${p.name}${isMe ? ' (Tu)' : ''} ${p.isBot ? '<span style="color:#7c3aed; font-size:0.8em;">[BOT]</span>' : ''}
+                            </span>
+                            <span style="color: ${p.ready ? '#10b981' : '#ef4444'}; font-weight: bold;">
+                                ${p.isBot ? '✓ Sempre Pronto' : (p.ready ? '✓ Pronto' : 'A aguardar...')}
+                            </span>
+                        `;
+                        playersRowsContainer.appendChild(row);
+                    });
+                    break;
+
+                case 'countdown':
+                    statusEl.textContent = `⚠️ Começa em ${data.time} segundos! Preparar...`; statusEl.className = 'waiting';
+                    if (data.time > 0) playCountdownSound(false);
+                    break;
+
+                case 'countdown_cancelled':
+                    statusEl.textContent = `Conectado como ${myNickname}`; statusEl.className = 'connected';
+                    break;
+
+                case 'pregame':
+                    ingameWrapper.classList.add('active');
+                    gameContainerEl.classList.add('active'); gameAreaEl.classList.add('active');
+                    uiEl.classList.add('active');
+                    controlsEl.style.display = 'flex'; document.getElementById('lobbyWrapper').style.display = 'none';
+                    // Mostrar histórico e botões no painel direito
+                    document.getElementById('historyPanel').classList.add('visible');
+                    document.getElementById('ingame-controls').style.display = 'flex';
+                    // Mobile: aviso de orientação só 1 vez (se estiver em portrait)
+                    if (isMobile && !orientShownOnce && window.innerHeight > window.innerWidth) {
+                        document.getElementById('orientModal').style.display = 'flex';
+                        orientShownOnce = true;
+                    }
+                    // Fullscreen automático em mobile com lock landscape
+                    if (isMobile && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                        document.documentElement.requestFullscreen()
+                            .then(() => {
+                                if (screen.orientation && screen.orientation.lock) {
+                                    screen.orientation.lock('landscape').catch(() => {});
+                                }
+                            })
+                            .catch(() => {});
+                    }
+                    gridSize.width = data.gridWidth; gridSize.height = data.gridHeight; setupCanvas();
+                    snakes = data.snakes; gameRunning = false;
+                    mapWalls = data.mapWalls || [];
+                    mapName = data.mapName || '';
+                    if (data.playerNamesMap) customNamesMap = data.playerNamesMap;
+                    // Sincronizar direção da minha cobra
+                    const mySnakeData = snakes.find(s => s.id === myPlayerId);
+                    if (mySnakeData) myCurrentDir = { ...mySnakeData.dir };
+                    statusEl.textContent = '⏳ Prepara-te...'; statusEl.className = 'connected';
+                    // Atualizar round/map badge (desktop e mobile)
+                    document.getElementById('rmpRound').textContent = `⚔️ Ronda ${data.round} / ${data.maxRounds}`;
+                    document.getElementById('rmpMap').textContent = `📍 ${data.mapName || 'Arena'}`;
+                    document.getElementById('roundMapPanel').style.display = 'block';
+                    document.getElementById('mobileRmpRound').textContent = `⚔️ Ronda ${data.round} / ${data.maxRounds}`;
+                    document.getElementById('mobileRmpMap').textContent = `📍 ${data.mapName || 'Arena'}`;
+                    if (isMobile) document.getElementById('mobileRoundMap').style.display = 'block';
+                    document.getElementById('roundMapBadge').style.display = 'none';
+                    for (let i = 0; i < 8; i++) {
+                        const card = document.getElementById(`p${i+1}card`);
+                        const snakeActive = snakes.some(s => s.id === i);
+                        // Mostrar card se o jogador estava no lobby (ativo ou não)
+                        card.style.display = snakeActive ? 'flex' : 'none';
+                        const nameEl = card.querySelector('.player-name');
+                        nameEl.textContent = customNamesMap[i] || 'Jogador'; nameEl.style.color = COLORS[i];
+                        document.getElementById(`p${i+1}score`).textContent = '0';
+                        document.getElementById(`p${i+1}kills`).textContent = '💀 0 kills';
+                        document.getElementById(`p${i+1}total`).textContent = tournamentScores[i] || 0;
+                    }
+                    // Contagem flutuante 4... 3... 2... 1... (sem overlay escuro)
+                    overlayScreen.style.display = 'none';
+                    let preCountdown = 4;
+                    messageEl.textContent = '4';
+                    messageEl.style.fontSize = '4em';
+                    messageEl.style.color = '#f59e0b';
+                    playCountdownSound(false);
+                    if (window._pregameInterval) clearInterval(window._pregameInterval);
+                    window._pregameInterval = setInterval(() => {
+                        preCountdown--;
+                        if (preCountdown > 0) {
+                            messageEl.textContent = preCountdown;
+                            messageEl.style.color = '#f59e0b';
+                            playCountdownSound(false);
+                        } else {
+                            messageEl.textContent = '🎮 Já!';
+                            messageEl.style.color = '#10b981';
+                            playCountdownSound(true);
+                            clearInterval(window._pregameInterval);
+                            window._pregameInterval = null;
+                        }
+                    }, 1000);
+                    playEntrySound();
+                    draw();
+                    break;
+
+                case 'start':
+                    overlayScreen.style.display = 'none';
+                    if (window._pregameInterval) { clearInterval(window._pregameInterval); window._pregameInterval = null; }
+                    document.getElementById('statsTable').style.display = '';
+                    gameRunning = true;
+                    messageEl.textContent = '';
+                    statusEl.textContent = '🎮 Jogo em curso...'; statusEl.className = 'connected';
+                    startBGM();
+                    startRenderLoop();
+                    break;
+
+                case 'state':
+                    snakes = data.snakes; scores = data.scores;
+                    if (data.kills) kills = data.kills;
+                    if (data.tournamentScores) tournamentScores = data.tournamentScores;
+                    if (data.tournamentKills) tournamentKills = data.tournamentKills;
+                    // CORRIGIDO: Só sincronizar direção do servidor quando não há inputs pendentes
+                    const mySnake = snakes.find(s => s.id === myPlayerId);
+                    if (mySnake && mySnake.alive) {
+                        if (inputQueue.length === 0) {
+                            myCurrentDir = { ...mySnake.dir };
+                        }
+                    }
+                    // Limpar a fila (servidor já processou estes ticks)
+                    inputQueue = [];
+                    // Actualizar timestamp para client-side prediction
+                    lastStateReceived = performance.now();
+                    // visualOffset NÃO reseta aqui — renderFrame calcula com myCurrentDir
+                    draw(); updateUI();
+                    break;
+
+                case 'death':
+                    playDeathSound();
+                    if (data.x !== undefined && data.y !== undefined) {
+                        const expColor = COLORS[data.playerId] || '#ff6b6b';
+                        explosions.push({ x: data.x, y: data.y, color: expColor, startTime: performance.now(), duration: 500 });
+                        // Explosões já são desenhadas no render loop — não precisa de setInterval
+                    }
+                    updateUI();
+                    break;
+
+                case 'roundover':
+                    gameRunning = false; tournamentScores = data.tournamentScores; tournamentKills = data.tournamentKills;
+                    if (data.playerNamesMap) customNamesMap = data.playerNamesMap;
+                    stopRenderLoop(); stopBGM();
+                    showRoundResults(data.round, data.winner, data.roundScores, data.roundKills, data.roundKillPoints, data.tournamentScores, data.tournamentKills, data.tournamentKillPoints, data.nextRoundIn);
+                    break;
+
+                case 'tournamentover':
+                    gameRunning = false; tournamentScores = data.tournamentScores; tournamentKills = data.tournamentKills;
+                    if (data.playerNamesMap) customNamesMap = data.playerNamesMap;
+                    stopRenderLoop(); stopBGM();
+                    playGameOverSound();
+                    showTournamentResults(data.champion, data.tournamentScores, data.tournamentKills, data.tournamentKillPoints, data.mvp, data.backToLobbyIn);
+                    break;
+
+                case 'history_update':
+                    renderHistory(data.history);
+                    break;
+
+                case 'map_votes':
+                    // Atualizar contagem de votos
+                    document.querySelectorAll('.map-vote-btn').forEach(btn => {
+                        const mode = btn.dataset.mode;
+                        const count = data[mode] || 0;
+                        const countEl = btn.querySelector('.vote-count');
+                        if (countEl) countEl.textContent = `${count} voto${count !== 1 ? 's' : ''}`;
+                        btn.classList.toggle('active', data.currentMode === mode);
+                    });
+                    if (data.currentMode) {
+                        document.getElementById('mapVoteStatus').textContent = `✅ Modo selecionado: ${data.currentMode === 'classic' ? 'Clássico' : 'Dinâmico'}`;
+                    }
+                    break;
+
+                case 'lobby_reset':
+                    resetView();
+                    statusEl.textContent = `Conectado como ${myNickname} — carrega "Estou Pronto" para um novo jogo!`;
+                    statusEl.className = 'connected';
+                    break;
+                case 'error': alert(data.message); break;
+            }
+        }
+
+        function renderHistory(history) {
+            // Gerar HTML do histórico
+            let html = '';
+            if (!history || history.length === 0) {
+                html = '<div class="history-empty">Ainda sem jogos</div>';
+            } else {
+                html = history.slice(0, 10).map(h => {
+                    const date = new Date(h.date);
+                    const dateStr = date.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                    const players = h.players || [];
+                    const ranked = players
+                        .map(p => ({ id: p.id, name: p.name, score: (h.tournamentScores && h.tournamentScores[p.id]) || 0 }))
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 3);
+                    const topHtml = ranked.map((p, i) => {
+                        const icon = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+                        const color = COLORS[p.id] || '#fff';
+                        return `<span style="color:${color}">${icon} ${p.name}</span>`;
+                    }).join(' ');
+                    return `<div class="history-entry">
+                        <div class="h-players">${topHtml}</div>
+                        <div class="h-date">${dateStr} · ${h.totalRounds || '?'} r</div>
+                    </div>`;
+                }).join('');
+            }
+            // Actualizar ambos os containers (lobby e jogo)
+            const listLobby = document.getElementById('historyListLobby');
+            if (listLobby) listLobby.innerHTML = html;
+            const listGame = document.getElementById('historyList');
+            if (listGame) listGame.innerHTML = html;
+        }
+
+        function showRoundResults(roundNum, winnerId, roundScores, roundKills, roundKillPoints, totalScores, totalKills, totalKillPoints, secondsLeft) {
+            roundBadge.textContent = `Ronda ${roundNum} de 5`;
+            overlayTitle.textContent = winnerId >= 0 ? `🏆 ${customNamesMap[winnerId]} venceu a Ronda!` : `💀 Empate na Ronda!`;
+            overlayTitle.style.color = winnerId >= 0 ? COLORS[winnerId] : '#f8fafc';
+            statsTableBody.innerHTML = '';
+            const standings = [];
+            for (let i = 0; i < 8; i++) {
+                const card = document.getElementById(`p${i+1}card`);
+                if (card && card.style.display !== 'none') {
+                    standings.push({ id: i, name: customNamesMap[i] || 'Jogador', color: COLORS[i], roundScore: roundScores[i]||0, roundKills: roundKills?(roundKills[i]||0):0, roundKillPoints: roundKillPoints?(roundKillPoints[i]||0):0, totalScore: totalScores[i]||0 });
+                }
+            }
+            standings.sort((a,b) => b.totalScore - a.totalScore);
+            standings.forEach(p => {
+                const killDisplay = p.roundKills > 0 ? `<span style="color:#f59e0b;font-weight:bold;">${p.roundKills}💀 (+${p.roundKillPoints})</span>` : `<span style="color:#475569;">0</span>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td style="color:${p.color};font-weight:bold;text-align:left;">${p.name.includes('🤖')?'🤖':'🐍'} ${p.name} ${p.id===myPlayerId?'(Tu)':''}</td><td>+${p.roundScore}${p.id===winnerId?' <span style="color:#10b981;font-size:0.85em;">(+50 Bónus!)</span>':''}</td><td>${killDisplay}</td><td style="font-weight:bold;color:#cbd5e1;">${p.totalScore}</td>`;
+                statsTableBody.appendChild(tr);
+            });
+            overlayScreen.style.display = 'flex';
+            let count = secondsLeft;
+            countdownText.textContent = `A ronda ${roundNum+1} começa em ${count}s...`;
+            const interval = setInterval(() => { count--; if (count>0) countdownText.textContent = `A ronda ${roundNum+1} começa em ${count}s...`; else clearInterval(interval); }, 1000);
+        }
+
+        function showTournamentResults(championId, totalScores, totalKills, totalKillPoints, mvpIds, secondsLeft) {
+            roundBadge.textContent = `Torneio Concluído`;
+            overlayTitle.textContent = championId >= 0 ? `👑 ${customNamesMap[championId]} é o GRANDE CAMPEÃO!` : `🏁 Fim do Torneio!`;
+            overlayTitle.style.color = championId >= 0 ? COLORS[championId] : '#cbd5e1';
+            statsTableBody.innerHTML = '';
+            const standings = [];
+            for (let i = 0; i < 8; i++) {
+                const card = document.getElementById(`p${i+1}card`);
+                if (card && card.style.display !== 'none') {
+                    standings.push({ id: i, name: customNamesMap[i]||'Jogador', color: COLORS[i], totalScore: totalScores[i]||0, totalKills: totalKills?(totalKills[i]||0):0, totalKillPoints: totalKillPoints?(totalKillPoints[i]||0):0 });
+                }
+            }
+            standings.sort((a,b) => b.totalScore - a.totalScore);
+            const mvpSet = new Set(mvpIds || []);
+            standings.forEach((p,index) => {
+                const isMvp = mvpSet.has(p.id);
+                const mvpBadge = isMvp ? ' <span style="color:#f59e0b;font-weight:bold;font-size:0.8em;">👑 MVP!</span>' : '';
+                const killDisplay = p.totalKills > 0 ? `<span style="color:#f59e0b;font-weight:bold;">${p.totalKills}💀 (+${p.totalKillPoints})</span>` : `<span style="color:#475569;">0</span>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td style="color:${p.color};font-weight:bold;text-align:left;">${index===0?'🥇':index===1?'🥈':index===2?'🥉':'👤'} ${p.name}${p.id===myPlayerId?' (Tu)':''}${mvpBadge}</td><td>-</td><td>${killDisplay}</td><td style="font-weight:bold;color:#10b981;font-size:1.1em;">${p.totalScore} pts</td>`;
+                statsTableBody.appendChild(tr);
+            });
+            overlayScreen.style.display = 'flex';
+            let count = secondsLeft;
+            countdownText.textContent = `A regressar ao Lobby em ${count}s...`;
+            const interval = setInterval(() => { count--; if (count>0) countdownText.textContent = `A regressar ao Lobby em ${count}s...`; else clearInterval(interval); }, 1000);
+        }
+
+        function resetView() {
+            stopBGM();
+            stopRenderLoop();
+            inputQueue = [];
+            // Sair de fullscreen se estava em mobile
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+            // Ocultar modais e elementos mobile
+            document.getElementById('orientModal').style.display = 'none';
+            document.getElementById('mobileRoundMap').style.display = 'none';
+            gameRunning = false; snakes = []; mapWalls = []; mapName = '';
+            scores = Array(8).fill(0); kills = Array(8).fill(0);
+            tournamentScores = Array(8).fill(0); tournamentKills = Array(8).fill(0); messageEl.textContent = '';
+            explosions = [];
+            document.getElementById('roundMapBadge').style.display = 'none';
+            document.getElementById('roundMapPanel').style.display = 'none';
+            overlayScreen.style.display = 'none'; document.getElementById('lobbyWrapper').style.display = 'flex';
+            ingameWrapper.classList.remove('active');
+            gameContainerEl.classList.remove('active'); gameAreaEl.classList.remove('active');
+            uiEl.classList.remove('active'); controlsEl.style.display = 'none';
+            // Esconder histórico e botões do painel direito
+            document.getElementById('historyPanel').classList.remove('visible');
+            document.getElementById('ingame-controls').style.display = 'none';
+            isReadyState = false; updateReadyButtonText();
+        }
+
+        // Votação do modo de mapa
+        function voteMap(mode) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'map_vote', mode }));
+                // Feedback visual imediato
+                document.querySelectorAll('.map-vote-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`.map-vote-btn[data-mode="${mode}"]`).classList.add('active');
+            }
+        }
+
+        function forceQuitToLobby() {
+            const modal = document.getElementById('quitConfirmModal');
+            modal.style.display = 'flex';
+        }
+
+        // Desconectar do lobby actual
+        function disconnectFromLobby() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+                ws = null;
+            }
+            myPlayerId = null;
+            myColor = null;
+            selectedPlayer = null;
+            isReadyState = false;
+            document.getElementById('disconnectBtn').style.display = 'none';
+            readyBtn.style.display = 'none';
+            botBtns.style.display = 'none';
+            connectBtn.style.display = 'none';
+            playersListEl.style.display = 'none';
+            document.getElementById('colorPickerArea').style.display = 'none';
+            document.getElementById('mapVoteArea').style.display = 'none';
+            statusEl.textContent = 'Desconectado';
+            statusEl.className = 'disconnected';
+            resetLobbySelection();
+            resetLobbyOptions();
+        }
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            } else {
+                document.documentElement.requestFullscreen()
+                    .then(() => {
+                        if (screen.orientation && screen.orientation.lock) {
+                            screen.orientation.lock('landscape').catch(() => {});
+                        }
+                    })
+                    .catch(() => {});
+            }
+        }
+
+        // Atualizar texto do botão fullscreen quando o estado muda
+        document.addEventListener('fullscreenchange', () => {
+            const inFs = !!document.fullscreenElement;
+            const text = inFs ? '⛶ Sair do fullscreen' : '⛶ Ecrã Inteiro';
+            const btn = document.getElementById('fullscreenBtnIngame');
+            const exitBtn = document.getElementById('fsExitBtn');
+            if (btn) btn.textContent = text;
+            if (exitBtn) exitBtn.style.display = inFs && isMobile ? 'flex' : 'none';
+            // Fullscreen desktop: adicionar/remover classe para escalar canvas
+            if (!isMobile) {
+                document.body.classList.toggle('fullscreen-mode', inFs);
+            }
+        });
+
+        // Touch zones laterais — virar a cobra
+        function zoneTurn(side) {
+            if (!gameRunning || !ws || ws.readyState !== WebSocket.OPEN) return;
+            // Em modo cassete (sempre em mobile): esquerda/direita relativo
+            const dir = side === 'left'
+                ? { x: myCurrentDir.y, y: -myCurrentDir.x }
+                : { x: -myCurrentDir.y, y: myCurrentDir.x };
+            queueDirection(dir);
+            flashTouch(side);
+            // Feedback visual na box — instantâneo
+            const zone = document.querySelector('.touch-zone.' + side);
+            if (zone) {
+                zone.classList.add('active');
+                requestAnimationFrame(() => zone.classList.remove('active'));
+            }
+        }
+
+        // Auto-dismiss modal de orientação quando roda para landscape
+        window.addEventListener('orientationchange', () => {
+            const modal = document.getElementById('orientModal');
+            if (modal.style.display === 'flex' && window.innerWidth > window.innerHeight) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Fechar modal orientação + entrar em fullscreen
+        function dismissOrientAndFullscreen() {
+            document.getElementById('orientModal').style.display = 'none';
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen()
+                    .then(() => {
+                        if (screen.orientation && screen.orientation.lock) {
+                            screen.orientation.lock('landscape').catch(() => {});
+                        }
+                    })
+                    .catch(() => {});
+            }
+        }
+
+        // ========== GRID OFFSCREEN CACHE ==========
+        let gridCanvas = null;
+        let gridNeedsRedraw = true;
+
+        function createGridCache() {
+            gridCanvas = document.createElement('canvas');
+            gridCanvas.width = canvas.width;
+            gridCanvas.height = canvas.height;
+            const gctx = gridCanvas.getContext('2d');
+            gctx.fillStyle = '#090d16';
+            gctx.fillRect(0, 0, gridCanvas.width, gridCanvas.height);
+            gctx.strokeStyle = '#161f30';
+            gctx.lineWidth = 0.5;
+            for (let i = 0; i <= gridSize.width; i++) {
+                gctx.beginPath();
+                gctx.moveTo(i * CELL_SIZE, 0);
+                gctx.lineTo(i * CELL_SIZE, gridCanvas.height);
+                gctx.stroke();
+            }
+            for (let i = 0; i <= gridSize.height; i++) {
+                gctx.beginPath();
+                gctx.moveTo(0, i * CELL_SIZE);
+                gctx.lineTo(gridCanvas.width, i * CELL_SIZE);
+                gctx.stroke();
+            }
+            gridNeedsRedraw = false;
+        }
+
+        function setupCanvas() {
+            canvas.width = gridSize.width * CELL_SIZE;
+            canvas.height = gridSize.height * CELL_SIZE;
+            gridNeedsRedraw = true;
+        }
+
+        function draw() {
+            const isPregame = !gameRunning && snakes.length > 0;
+            const now = performance.now();
+
+            // Usar grid cache offscreen em vez de redesenhar grelha a cada frame
+            if (gridNeedsRedraw || !gridCanvas) createGridCache();
+            ctx.drawImage(gridCanvas, 0, 0);
+
+            // PAREDES DO MAPA — fillRect em vez de roundRect (mais rápido)
+            if (mapWalls.length > 0) {
+                ctx.shadowBlur = 0;
+                for (const w of mapWalls) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.globalAlpha = 0.9;
+                    ctx.fillRect(w.x * CELL_SIZE + 1, w.y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+                    ctx.fillStyle = '#334155';
+                    ctx.globalAlpha = 0.4;
+                    ctx.fillRect(w.x * CELL_SIZE + 2, w.y * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // VIVAS
+            for (const snake of snakes) {
+                if (!snake.alive) continue;
+                const isMySnake = (snake.id === myPlayerId);
+
+                // Em pregame: inimigas escuras, minha brilhante
+                let alphaMul = 1;
+                if (isPregame && !isMySnake) alphaMul = 0.1;
+                if (isPregame && isMySnake) alphaMul = 1;
+
+                ctx.shadowColor = snake.color;
+                ctx.shadowBlur = isMySnake && isPregame ? 25 : 8;
+                for (let i = 0; i < snake.body.length; i++) {
+                    const seg = snake.body[i];
+                    ctx.globalAlpha = (1 - (i / snake.body.length) * 0.45) * alphaMul;
+                    ctx.fillStyle = snake.color;
+                    // Aplicar visual offset apenas à cabeça da minha cobra (prediction)
+                    const ox = (isMySnake && i === 0) ? visualOffset.x : 0;
+                    const oy = (isMySnake && i === 0) ? visualOffset.y : 0;
+                    // fillRect em vez de roundRect (mais rápido, diferença visual mínima)
+                    ctx.fillRect(seg.x * CELL_SIZE + 1 + ox, seg.y * CELL_SIZE + 1 + oy, CELL_SIZE - 2, CELL_SIZE - 2);
+                }
+                const h = snake.body[0];
+                ctx.globalAlpha = alphaMul;
+                ctx.fillStyle = '#000';
+                const es = 1.5;
+                const hx = h.x * CELL_SIZE + (isMySnake ? visualOffset.x : 0);
+                const hy = h.y * CELL_SIZE + (isMySnake ? visualOffset.y : 0);
+                if (snake.dir.x === 1) { ctx.fillRect(hx + 10, hy + 4, es, es); ctx.fillRect(hx + 10, hy + 10, es, es); }
+                else if (snake.dir.x === -1) { ctx.fillRect(hx + 4, hy + 4, es, es); ctx.fillRect(hx + 4, hy + 10, es, es); }
+                else if (snake.dir.y === -1) { ctx.fillRect(hx + 4, hy + 4, es, es); ctx.fillRect(hx + 10, hy + 4, es, es); }
+                else { ctx.fillRect(hx + 4, hy + 10, es, es); ctx.fillRect(hx + 10, hy + 10, es, es); }
+
+                // Em pregame: marcador GRANDE pulsante na minha cobra
+                if (isPregame && isMySnake) {
+                    const pulse = 0.5 + 0.5 * Math.sin(now / 250);
+                    const cx = h.x * CELL_SIZE + CELL_SIZE / 2;
+                    const cy = h.y * CELL_SIZE + CELL_SIZE / 2;
+                    const radius = CELL_SIZE * 3.5;
+
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = '#ffffff';
+                    // Anel exterior branco (grande e pulsante)
+                    ctx.globalAlpha = 0.5 * pulse;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+
+                    // Anel interior cor da cobra (mais brilhante)
+                    ctx.shadowColor = snake.color;
+                    ctx.globalAlpha = 0.7 * pulse;
+                    ctx.strokeStyle = snake.color;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2); ctx.stroke();
+
+                    // Terceiro anel bem junto à cabeça
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 0.9 * pulse;
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(cx, cy, CELL_SIZE * 1.2, 0, Math.PI * 2); ctx.stroke();
+
+                    // Seta indicadora GRANDE — rotaciona com a direção da cobra
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 0.9 + 0.1 * Math.sin(now / 150);
+                    ctx.fillStyle = '#fff';
+                    const arrowDist = CELL_SIZE * 2.2 + 6 * Math.sin(now / 150);
+                    const ax = cx + snake.dir.x * arrowDist;
+                    const ay = cy + snake.dir.y * arrowDist;
+                    const angle = Math.atan2(snake.dir.y, snake.dir.x) + Math.PI / 2;
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -10);
+                    ctx.lineTo(-7, -1);
+                    ctx.lineTo(7, -1);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.shadowBlur = 0;
+                }
+                ctx.shadowBlur = 0;
+            }
+
+            // MORTAS (rasto permanente — nunca desaparece)
+            for (const snake of snakes) {
+                if (snake.alive || snake.body.length === 0) continue;
+                ctx.shadowBlur = 0;
+                for (let i = 0; i < snake.body.length; i++) {
+                    const seg = snake.body[i];
+                    const fade = 1 - (i / Math.max(snake.body.length, 1)) * 0.5;
+                    ctx.globalAlpha = 0.5 * fade;
+                    ctx.fillStyle = snake.color;
+                    ctx.fillRect(seg.x * CELL_SIZE + 2, seg.y * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+                }
+            }
+            // Explosões de morte — integradas no render loop (sem setInterval separado)
+            if (explosions.length > 0) {
+                for (const exp of explosions) {
+                    const progress = (now - exp.startTime) / exp.duration;
+                    if (progress >= 1) continue;
+
+                    const radius = progress * CELL_SIZE * 2.5;
+                    const alpha = Math.max(0, 1 - progress * 1.2);
+                    const ecx = exp.x * CELL_SIZE + CELL_SIZE / 2;
+                    const ecy = exp.y * CELL_SIZE + CELL_SIZE / 2;
+
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = alpha;
+
+                    // Flash central branco
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(ecx, ecy, 2 + (1 - progress) * 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Partículas coloridas
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i / 6) * Math.PI * 2 + progress * 0.8;
+                        const px = ecx + Math.cos(angle) * radius;
+                        const py = ecy + Math.sin(angle) * radius;
+                        ctx.fillStyle = exp.color;
+                        const pSize = 1.5 + (1 - progress) * 3.5;
+                        ctx.beginPath();
+                        ctx.arc(px, py, pSize, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                // Limpar explosões expiradas
+                explosions = explosions.filter(e => (now - e.startTime) < e.duration);
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+        }
+
+        function updateUI() {
+            for (let i = 0; i < 8; i++) {
+                const card = document.getElementById(`p${i+1}card`);
+                const score = document.getElementById(`p${i+1}score`);
+                const killsEl = document.getElementById(`p${i+1}kills`);
+                const total = document.getElementById(`p${i+1}total`);
+                const snake = snakes.find(s=>s.id===i);
+                if (snake) {
+                    card.style.display = 'flex';
+                    score.textContent = scores[i];
+                    killsEl.textContent = `💀 ${kills[i]||0}`;
+                    total.textContent = tournamentScores[i] || 0;
+                    card.classList.remove('active','dead');
+                    card.classList.add(snake.alive?'active':'dead');
+                } else {
+                    // Slot vazio — ocultar card
+                    card.style.display = 'none';
+                    card.classList.remove('active', 'dead');
+                }
+            }
+        }
+
+        function setControlMode(mode) {
+            controlMode = mode;
+            localStorage.setItem('battle_snake_control_mode', mode);
+            document.getElementById('modeClassicBtn').classList.toggle('active', mode === 'classic');
+            document.getElementById('modeCassetteBtn').classList.toggle('active', mode === 'cassette');
+            const desc = document.getElementById('controlModeDesc');
+            if (desc) {
+                desc.textContent = mode === 'classic' ? 'Usa as ↑ ↓ ← → do teclado para controlar a cobra' : 'Usa ← → para virar 90° · Pressiona o mesmo lado 2× para 180°';
+            }
+        }
+
+        // ========== INPUT QUEUE — envio imediato + fila de segurança ==========
+        function queueDirection(dir) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            if (inputQueue.length >= MAX_INPUT_QUEUE) return; // Overflow — ignorar
+            inputSeq++;
+            inputQueue.push({ dir: {...dir}, seq: inputSeq });
+            myCurrentDir = {...dir}; // Predict imediato
+            ws.send(JSON.stringify({type: 'direction', dir, seq: inputSeq}));
+        }
+
+        // ========== CLIENT-SIDE PREDICTION ==========
+        function startRenderLoop() {
+            if (renderLoopRunning) return;
+            renderLoopRunning = true;
+            requestAnimationFrame(renderFrame);
+        }
+
+        function stopRenderLoop() {
+            renderLoopRunning = false;
+            visualOffset = { x: 0, y: 0 };
+        }
+
+        function renderFrame(now) {
+            if (!renderLoopRunning) return;
+
+            // Interpolação visual — usa myCurrentDir (predição client) para feedback instantâneo
+            if (gameRunning && lastStateReceived > 0) {
+                const dt = now - lastStateReceived;
+                const TICK_MS = 110; // Deve bater com server speed
+                const progress = Math.min(dt / TICK_MS, 1);
+                visualOffset = {
+                    x: myCurrentDir.x * CELL_SIZE * progress * 0.35,
+                    y: myCurrentDir.y * CELL_SIZE * progress * 0.35
+                };
+            }
+
+            draw();
+            requestAnimationFrame(renderFrame);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+            if (!gameRunning) return;
+
+            // Anti-repeat: ignorar keydowns repetidos do browser
+            const now = performance.now();
+            if (lastKeyDownTime[e.code] && (now - lastKeyDownTime[e.code]) < KEY_REPEAT_MS) return;
+            lastKeyDownTime[e.code] = now;
+
+            let dir = null;
+
+            if (controlMode === 'cassette') {
+                // Modo Cassete: ← e → viram 90° relativo à direção atual
+                if (e.code === 'ArrowLeft') {
+                    dir = { x: myCurrentDir.y, y: -myCurrentDir.x };
+                } else if (e.code === 'ArrowRight') {
+                    dir = { x: -myCurrentDir.y, y: myCurrentDir.x };
+                }
+            } else {
+                // Modo Clássico: setas absolutas
+                if (e.code==='ArrowUp') dir={x:0,y:-1};
+                else if (e.code==='ArrowDown') dir={x:0,y:1};
+                else if (e.code==='ArrowLeft') dir={x:-1,y:0};
+                else if (e.code==='ArrowRight') dir={x:1,y:0};
+            }
+
+            if (dir) queueDirection(dir);
+        });
+
+        function sendDir(x,y) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            let dir = {x,y};
+            if (controlMode === 'cassette') {
+                if (x === 0 && y === -1) { // ↑
+                    dir = { x: -myCurrentDir.y, y: myCurrentDir.x };
+                } else if (x === 0 && y === 1) { // ↓
+                    dir = { x: myCurrentDir.y, y: -myCurrentDir.x };
+                } else if (x === -1 && y === 0) { // ←
+                    dir = { x: myCurrentDir.y, y: -myCurrentDir.x };
+                } else if (x === 1 && y === 0) { // →
+                    dir = { x: -myCurrentDir.y, y: myCurrentDir.x };
+                }
+            }
+            queueDirection(dir);
+        }
+
+        // ========== MOBILE TOUCH ZONES (caixas ◀ ▶ laterais) ==========
+
+        function flashTouch(side) {
+            const el = document.getElementById('touchFlash' + side.charAt(0).toUpperCase() + side.slice(1));
+            if (!el) return;
+            el.classList.add('active');
+            setTimeout(() => el.classList.remove('active'), 120);
+        }
+
+        // Scroll livre — o jogador pode fazer scroll durante o jogo
+
+        setupCanvas();
+    </script>
+</body>
+</html>
